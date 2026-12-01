@@ -32,43 +32,35 @@ namespace WandEnhancer.Core
                     new PatchEntry
                     {
                         Name = "account-subscription-state",
-                        // Verified: module 91324 in app-28aadb7f defines const i=e=>!!e?.subscription,
-                        // which is the am() check behind every isPro selector. Pro mode is unlocked
-                        // for everyone per the Wand closure statement (15 March 2024).
+                        // Pro mode is unlocked for everyone per the Wand closure statement (15 March 2024).
+                        // The subscription check is copied into several bundles (a helper that is
+                        // "!!e?.subscription", selectors, and methods returning "!!this.account?.subscription"),
+                        // so this patch applies to every bundle that has one.
+                        AppliesToEveryFile = true,
                         SearchHints = new[] { "?.subscription" },
                         Locate = cursor =>
                         {
                             const string subscription = "?.subscription";
-                            var edits = new System.Collections.Generic.List<JsEdit>();
                             string text = cursor.Text;
+                            var edits = new System.Collections.Generic.List<JsEdit>();
                             for (int at = cursor.IndexOf(subscription); at >= 0; at = cursor.IndexOf(subscription, at + 1))
                             {
-                                // Walk back: identifier (e or e.account), "!!", optional spaces, "=>".
+                                // Walk back over the account expression (e.g. "this.host?.account" or "e.account").
                                 int q = at - 1;
-                                while (q >= 0 && (char.IsLetterOrDigit(text[q]) || text[q] == '_' || text[q] == '$' || text[q] == '.'))
+                                while (q >= 0 && (char.IsLetterOrDigit(text[q]) || text[q] == '_' || text[q] == '$' || text[q] == '.' || text[q] == '?'))
                                 {
                                     q--;
                                 }
 
+                                // The check is a double negation: "!!<expr>?.subscription".
                                 if (q < 1 || text[q] != '!' || text[q - 1] != '!')
                                 {
                                     continue; // a plain property read, not the check
                                 }
 
-                                q -= 2;
-                                while (q >= 0 && char.IsWhiteSpace(text[q]))
-                                {
-                                    q--;
-                                }
-
-                                if (q < 1 || text[q] != '>' || text[q - 1] != '=')
-                                {
-                                    continue;
-                                }
-
                                 int start = q - 1;
                                 int end = at + subscription.Length;
-                                edits.Add(new JsEdit(start, end, "=>(console.log(\"[WandEnhancer] Pro check: true\"),!0)"));
+                                edits.Add(new JsEdit(start, end, "(console.log(\"[WandEnhancer] Pro check: true\"),!0)"));
                             }
 
                             return edits.Count == 0 ? null : edits.ToArray();
@@ -225,7 +217,10 @@ namespace WandEnhancer.Core
             /// <summary>Resolved only when the entry declared capability hints and none were seen.</summary>
             public bool IsResolved => CapabilityHints != null && CapabilityHints.Length > 0 && !CapabilityDetected;
 
-            /// <summary>Optional patches (declared CapabilityHints) may legitimately not apply on a build without the feature.</summary>
+            /// <summary>When set, the patch is applied in every bundle that matches, not only the first.</summary>
+        public bool AppliesToEveryFile { get; set; }
+
+        /// <summary>Optional patches (declared CapabilityHints) may legitimately not apply on a build without the feature.</summary>
             public bool IsOptional => CapabilityHints != null && CapabilityHints.Length > 0;
         }
     }

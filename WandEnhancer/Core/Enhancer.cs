@@ -34,16 +34,6 @@ namespace WandEnhancer.Core
         private readonly string _unpackedPath;
         private readonly string _unpackedBackupPath;
 
-        /// <summary>Copies every Enhancer message to debug.txt (when enabled) before passing it on.</summary>
-        private static Action<string, ELogType> WrapLogger(Action<string, ELogType> inner)
-        {
-            return (message, type) =>
-            {
-                DebugLog.Write($"[{type.ToString().ToUpperInvariant()}] {message}");
-                inner?.Invoke(message, type);
-            };
-        }
-
         /// <summary>For <see cref="Restore"/> requiring install paths but no patch selection.</summary>
         public Enhancer(WeModConfig weModConfig, Action<string, ELogType> logger)
             : this(weModConfig, logger, null)
@@ -53,7 +43,7 @@ namespace WandEnhancer.Core
         public Enhancer(WeModConfig weModConfig, Action<string, ELogType> logger, PatchConfig config)
         {
             _weModConfig = weModConfig;
-            _logger = WrapLogger(logger);
+            _logger = logger;
             _config = config;
             _strategy = config != null ? StrategyFactory.Create(config.Strategy) : null;
 

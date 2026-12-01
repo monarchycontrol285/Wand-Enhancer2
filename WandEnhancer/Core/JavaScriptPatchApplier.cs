@@ -18,7 +18,7 @@ namespace WandEnhancer.Core
         public string Apply(string fileName, string source, EnhancerConfig.PatchEntry patch, EPatchType patchType, out bool patchApplied)
         {
             patchApplied = false;
-            if (patch.Applied || !CanSearchFile(fileName, patch))
+            if ((patch.Applied && !patch.AppliesToEveryFile) || !CanSearchFile(fileName, patch))
             {
                 return source;
             }
