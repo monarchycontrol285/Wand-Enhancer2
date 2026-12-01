@@ -64,7 +64,7 @@ namespace WandEnhancer.Core.Patching.Content
                     }
 
                     // Optional patches stay in the scan until every file is checked.
-                    if (entries.All(x => x.Applied))
+                    if (entries.All(x => x.Applied && !x.AppliesToEveryFile))
                     {
                         remainingPatches.Remove(entry);
                     }
@@ -111,7 +111,7 @@ namespace WandEnhancer.Core.Patching.Content
         {
             return remainingPatches
                 .SelectMany(patchType => enhancerConfig[patchType])
-                .Any(patchEntry => !patchEntry.Applied && JavaScriptPatchApplier.CanSearchFile(filePath, patchEntry));
+                .Any(patchEntry => (!patchEntry.Applied || patchEntry.AppliesToEveryFile) && JavaScriptPatchApplier.CanSearchFile(filePath, patchEntry));
         }
     }
 }
