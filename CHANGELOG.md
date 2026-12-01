@@ -3,6 +3,12 @@
 This file is the source of truth for release notes.
 The newest entry must match the version in `WandEnhancer/Properties/AssemblyInfo.cs`.
 
+## [2.2.1.5] - 2026-12-01
+
+### Fixes
+
+- Fixed Wand's loading screen never finishing after patching in 2.2.1.4. The Pro check is no longer changed where the same code reads a subscription field, which had crashed startup.
+
 ## [2.2.1.4] - 2026-12-01
 
 ### Fixes
