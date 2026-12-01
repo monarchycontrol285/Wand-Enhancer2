@@ -3,6 +3,18 @@
 This file is the source of truth for release notes.
 The newest entry must match the version in `WandEnhancer/Properties/AssemblyInfo.cs`.
 
+## [2.2.1.1] - 2026-12-01
+
+### Features
+
+- Restored the source files the release build needs: the patch table (`EnhancerConfig.cs`), the fuse sentinel search (`ElectronFuseWire.cs`) and the on-disk fuse patch (`DiskFusePatch.cs`).
+- Pro mode is unlocked by the enhancer, following the Wand closure statement that Pro mode is unlocked for everyone. The subscription check now always returns true.
+- The phone remote bridge is injected when the trainer launches. Only the launch hook is in place; state sync, value changes and subscriptions are not yet wired.
+
+### Fixes
+
+- The locator test fixture (`scripts/tests/patch-locators.js`) is included, so the CI-mode locator test can run.
+
 ## [2.2.1.0] - 2026-11-04
 
 ### Features
