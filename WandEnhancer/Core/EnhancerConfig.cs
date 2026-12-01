@@ -68,7 +68,7 @@ namespace WandEnhancer.Core
 
                                 int start = q - 1;
                                 int end = at + subscription.Length;
-                                edits.Add(new JsEdit(start, end, "=>!0"));
+                                edits.Add(new JsEdit(start, end, "=>(console.log(\"[WandEnhancer] Pro check: true\"),!0)"));
                             }
 
                             return edits.Count == 0 ? null : edits.ToArray();

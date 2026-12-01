@@ -30,6 +30,7 @@ namespace WandEnhancer.Core
                 }
 
                 _path = path;
+                DebugLog.Open(launcherDirectory);
                 Write($"=== {DateTime.Now:yyyy-MM-dd} {header}", ELogType.Info);
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException ||
@@ -41,6 +42,8 @@ namespace WandEnhancer.Core
 
         public static void Write(string message, ELogType type)
         {
+            DebugLog.Write($"[{type.ToString().ToUpperInvariant()}] {message}");
+
             if (_path == null)
             {
                 return;
