@@ -3,6 +3,14 @@
 This file is the source of truth for release notes.
 The newest entry must match the version in `WandEnhancer/Properties/AssemblyInfo.cs`.
 
+## [2.2.1.4] - 2026-12-01
+
+### Fixes
+
+- Pro mode now applies to every part of the app that checks for a subscription, not only the first one. This fixes Pro-gated upgrade banners that were still showing.
+- Each Pro check logs `[WandEnhancer] Pro check: true` to the DevTools console (F12).
+- `debug.txt` no longer writes every line twice.
+
 ## [2.2.1.3] - 2026-12-01
 
 ### Features
