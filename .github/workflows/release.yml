@@ -47,13 +47,22 @@ jobs:
         shell: pwsh
         run: ./build.ps1 -Configuration Release
 
+      - name: Package WandEnhancer
+        shell: pwsh
+        run: |
+          $zip = "WandEnhancer-$env:RELEASE_VERSION.zip"
+          Compress-Archive -Path 'WandEnhancer/bin/Release/WandEnhancer.exe', 'WandEnhancer/bin/Release/WandEnhancer.exe.config' -DestinationPath $zip -Force
+          Get-Item $zip | Select-Object Name, Length
+
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
           name: ${{ env.RELEASE_VERSION }}
           tag_name: ${{ env.RELEASE_VERSION }}
           body_path: release-notes.md
-          files: CHANGELOG.md
+          files: |
+            CHANGELOG.md
+            WandEnhancer-*.zip
           fail_on_unmatched_files: true
           # RC tags must not replace the latest stable release.
           prerelease: ${{ contains(env.RELEASE_VERSION, '-') }}
