@@ -60,6 +60,16 @@ namespace WandEnhancer.Core
 
                                 int start = q - 1;
                                 int end = at + subscription.Length;
+
+                                // Making the check true must not expose a null subscription. If the same
+                                // code reads a field of the subscription without a guard ("subscription.gift"),
+                                // changing the check crashes startup, so this site is left as it is.
+                                int lookAhead = Math.Min(120, text.Length - end);
+                                if (lookAhead > 0 && text.IndexOf("subscription.", end, lookAhead, StringComparison.Ordinal) >= 0)
+                                {
+                                    DebugLog.Write($"Pro patch skipped a site that reads subscription fields at {start}");
+                                    continue;
+                                }
                                 edits.Add(new JsEdit(start, end, "(console.log(\"[WandEnhancer] Pro check: true\"),!0)"));
                             }
 
