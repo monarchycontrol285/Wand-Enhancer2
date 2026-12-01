@@ -3,6 +3,13 @@
 This file is the source of truth for release notes.
 The newest entry must match the version in `WandEnhancer/Properties/AssemblyInfo.cs`.
 
+## [2.2.1.2] - 2026-12-01
+
+### Features
+
+- Opt-in diagnostics: create an empty `enable-debug.txt` next to `WandEnhancer.exe` to write `debug.txt` there. It records every enhancer message, each patch's match or miss, fuse reads and writes, patch steps, and patch failures with their exceptions. No account data or tokens are written.
+- The Pro check prints `[WandEnhancer] Pro check: true` to the DevTools console (F12).
+
 ## [2.2.1.1] - 2026-12-01
 
 ### Features
