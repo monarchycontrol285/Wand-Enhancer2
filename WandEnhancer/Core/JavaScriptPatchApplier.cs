@@ -42,10 +42,12 @@ namespace WandEnhancer.Core
 
             if (edits == null || edits.Length == 0)
             {
+                DebugLog.Write($"patch {label}: no match in {Path.GetFileName(fileName)}");
                 return source;
             }
 
             _logger($"[ENHANCER] [{label}] Found target in: {Path.GetFileName(fileName)}", ELogType.Info);
+            DebugLog.Write($"patch {label}: {edits.Length} edit(s) in {Path.GetFileName(fileName)}");
             foreach (var edit in edits.OrderByDescending(edit => edit.Start))
             {
                 source = edit.ApplyTo(source);

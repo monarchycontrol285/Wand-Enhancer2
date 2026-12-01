@@ -34,6 +34,16 @@ namespace WandEnhancer.Core
         private readonly string _unpackedPath;
         private readonly string _unpackedBackupPath;
 
+        /// <summary>Copies every Enhancer message to debug.txt (when enabled) before passing it on.</summary>
+        private static Action<string, ELogType> WrapLogger(Action<string, ELogType> inner)
+        {
+            return (message, type) =>
+            {
+                DebugLog.Write($"[{type.ToString().ToUpperInvariant()}] {message}");
+                inner?.Invoke(message, type);
+            };
+        }
+
         /// <summary>For <see cref="Restore"/> requiring install paths but no patch selection.</summary>
         public Enhancer(WeModConfig weModConfig, Action<string, ELogType> logger)
             : this(weModConfig, logger, null)
@@ -43,7 +53,7 @@ namespace WandEnhancer.Core
         public Enhancer(WeModConfig weModConfig, Action<string, ELogType> logger, PatchConfig config)
         {
             _weModConfig = weModConfig;
-            _logger = logger;
+            _logger = WrapLogger(logger);
             _config = config;
             _strategy = config != null ? StrategyFactory.Create(config.Strategy) : null;
 
@@ -217,15 +227,19 @@ namespace WandEnhancer.Core
             try
             {
                 PrepareBackups();
+                DebugLog.Write("Patch: backups prepared");
 
                 // Start from a pristine executable to not inherit a broken signature from prior static patches.
                 DiskFusePatch.Remove(_weModConfig.ExecutablePath, _logger);
+                DebugLog.Write("Patch: pristine executable restored");
 
                 ExtractSources();
                 new AsarContentPatcher(_unpackedPath, _logger, new JavaScriptPatchApplier(_logger)).Patch(_config.PatchTypes);
                 new RemotePanelInjector(_unpackedPath, _logger).Inject(_config.PatchTypes, _config.CustomScriptPaths);
                 PackSources();
+                DebugLog.Write("Patch: asar packed");
                 _strategy.ApplyEnablement(new PatchContext(_weModConfig, _logger, _unpackedPath));
+                DebugLog.Write("Patch: strategy enablement done");
                 AuxiliaryCompatibility.EnsureSurvivedPatching(_unpackedBackupPath, _unpackedPath);
 
                 // Supervised needs to intercept every start; static never does.
@@ -256,9 +270,11 @@ namespace WandEnhancer.Core
                 }
 
                 File.Delete(markerPath);
+                DebugLog.Write("Patch: complete");
             }
-            catch
+            catch (Exception ex)
             {
+                DebugLog.Write("Patch failed: " + ex);
                 RollbackQuietly();
 
                 // KillInstallProcesses stopped the watcher; a failed patch must not leave a configured auto-apply dead.
@@ -392,6 +408,7 @@ namespace WandEnhancer.Core
 
         public void Restore()
         {
+            DebugLog.Write("Restore start");
             if (!File.Exists(_backupPath) || !Directory.Exists(_unpackedBackupPath))
             {
                 throw new Exception("[ENHANCER] Backup is incomplete. Restore the original Wand installation files or reinstall Wand.");

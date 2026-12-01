@@ -45,6 +45,7 @@ namespace WandEnhancer.Core.Patching.Shared
             {
                 byte[] bytes = File.ReadAllBytes(exePath);
                 int sentinelOffset = ElectronFuseWire.FindSentinelOffset(bytes);
+                DebugLog.Write($"fuse {Path.GetFileName(exePath)}: size {bytes.Length}, sentinel at {sentinelOffset}, target state '{(char)targetState}'");
                 if (sentinelOffset < 0)
                 {
                     // No fuse block at all: a Remove() has nothing to undo (success); an
@@ -53,6 +54,7 @@ namespace WandEnhancer.Core.Patching.Shared
                 }
 
                 int stateOffset = sentinelOffset + ElectronFuseWire.StateFromSentinel;
+                DebugLog.Write($"fuse {Path.GetFileName(exePath)}: state at {stateOffset} is '{(char)bytes[stateOffset]}'");
                 if (bytes[stateOffset] == targetState)
                 {
                     return true; // Already in the desired state; nothing to write.
@@ -71,6 +73,7 @@ namespace WandEnhancer.Core.Patching.Shared
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
+                DebugLog.Write($"fuse {Path.GetFileName(exePath)}: write failed: {e.GetType().Name}: {e.Message}");
                 logger?.Invoke(
                     $"[ENHANCER] Could not update the fuse in {Path.GetFileName(exePath)}: {e.Message}",
                     ELogType.Error);
