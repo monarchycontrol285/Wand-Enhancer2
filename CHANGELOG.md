@@ -3,6 +3,12 @@
 This file is the source of truth for release notes.
 The newest entry must match the version in `WandEnhancer/Properties/AssemblyInfo.cs`.
 
+## [2.2.1.3] - 2026-12-01
+
+### Features
+
+- The release now attaches `WandEnhancer-<version>.zip`, which contains `WandEnhancer.exe` and its config, so the program can be downloaded from the release page.
+
 ## [2.2.1.2] - 2026-12-01
 
 ### Features
