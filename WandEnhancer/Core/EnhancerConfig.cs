@@ -75,6 +75,69 @@ namespace WandEnhancer.Core
 
                             return edits.Count == 0 ? null : edits.ToArray();
                         }
+                    },
+                    new PatchEntry
+                    {
+                        Name = "time-limit-off",
+                        // Verified in app-c6988108: the free daily timer runs only when
+                        // isEnabledForUser && !account.subscription. Pro accounts do not get the timer,
+                        // so the getter is set to false for everyone.
+                        CapabilityHints = new[] { "modTimeLimit" },
+                        SearchHints = new[] { "get isEnabled(){return this.isEnabledForUser&&!this.account?.subscription}" },
+                        Locate = cursor =>
+                        {
+                            const string gate = "get isEnabled(){return this.isEnabledForUser&&!this.account?.subscription}";
+                            int at = cursor.IndexOf(gate);
+                            if (at < 0)
+                            {
+                                return null;
+                            }
+
+                            return new[] { new JsEdit(at, at + gate.Length, "get isEnabled(){return false}") };
+                        }
+                    },
+                    new PatchEntry
+                    {
+                        Name = "pro-object-check",
+                        // Some builds check Pro as: "object"==typeof X.subscription&&null!==X.subscription.
+                        // Replaced with true, the same as the other Pro checks.
+                        AppliesToEveryFile = true,
+                        CapabilityHints = new[] { "\"object\"==typeof " },
+                        SearchHints = new[] { "\"object\"==typeof " },
+                        Locate = cursor =>
+                        {
+                            const string prefix = "\"object\"==typeof ";
+                            const string joiner = "&&null!==";
+                            string text = cursor.Text;
+                            var edits = new System.Collections.Generic.List<JsEdit>();
+                            for (int at = cursor.IndexOf(prefix); at >= 0; at = cursor.IndexOf(prefix, at + 1))
+                            {
+                                int chainStart = at + prefix.Length;
+                                int joinAt = cursor.IndexOf(joiner, chainStart);
+                                if (joinAt < 0 || joinAt - chainStart > 120)
+                                {
+                                    continue;
+                                }
+
+                                string chain = text.Substring(chainStart, joinAt - chainStart);
+                                if (!chain.EndsWith(".subscription", StringComparison.Ordinal) &&
+                                    !chain.EndsWith("?.subscription", StringComparison.Ordinal))
+                                {
+                                    continue; // not the subscription check
+                                }
+
+                                int repeatStart = joinAt + joiner.Length;
+                                if (string.CompareOrdinal(text, repeatStart, chain, 0, chain.Length) != 0)
+                                {
+                                    continue;
+                                }
+
+                                int end = repeatStart + chain.Length;
+                                edits.Add(new JsEdit(at, end, "(console.log(\"[WandEnhancer] Pro check: true\"),!0)"));
+                            }
+
+                            return edits.Count == 0 ? null : edits.ToArray();
+                        }
                     }
                 },
 
