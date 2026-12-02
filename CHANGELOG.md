@@ -3,6 +3,13 @@
 This file is the source of truth for release notes.
 The newest entry must match the version in `WandEnhancer/Properties/AssemblyInfo.cs`.
 
+## [2.2.1.6] - 2026-12-02
+
+### Fixes
+
+- The free daily customization timer no longer runs for Pro accounts.
+- Pro is recognised by the remaining check form, so no Pro-gated UI is left behind.
+
 ## [2.2.1.5] - 2026-12-01
 
 ### Fixes
